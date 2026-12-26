@@ -15,8 +15,11 @@ parser = argparse.ArgumentParser(
 
 # Add Arguments
 parser.add_argument("operation",
-                    choices=['CREATE_DB', 'APPEND', 'SET', 'REMOVE', 'VALUE' ] 
+                    choices=['CREATE_DB', 'SET', 'REMOVE', 'VALUE' ] 
                     ,help="What operation to do: CREATE_DB, APPEND, SET, REMOVE, VALUE")
+
+parser.add_argument("--database",
+                    help="Points to the database file you are trying to modify.")
 
 parser.add_argument("key", 
                     help="Which key to do the operation on")
@@ -30,18 +33,12 @@ args = parser.parse_args()
 # Main Programs
 
 if args.operation == "CREATE_DB":
-    try:
-        time_now = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
-        storage_name = args.key
-        data = {"TIMESTAMP":f"{time_now}",
-                "OPERATION":f"{args.operation}",
-                }
-        
-        with open(f"{args.key}.json", "w") as file:
-            json.dump(data, file, indent=4)
-        
-    except OSError as error:
-        print("Couldn't create your database, check whether the name follows the format or if you have permissions")
+    print("Creating database...")
+    storage.create_database(args.key)
 
-    else:
-        print(f"Successfully created your database {args.key}")
+
+
+if args.operation == "SET":
+    print("Appending to database...")
+    storage.set(args.operation, args.key, args.value, args.database)
+    
